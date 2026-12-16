@@ -86,7 +86,7 @@ jobs:
           cd "$unpacked/package"
           npm run check
           npm run preflight:widgets
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         id: archive
         with:
           name: verified-release-${{ github.run_attempt }}
