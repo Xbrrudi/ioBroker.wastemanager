@@ -12,7 +12,7 @@
   "devDependencies": {
     "@iobroker/gui-components": "10.3.14",
     "@iobroker/json-config": "10.1.8",
-    "@module-federation/vite": "^1.19.1",
+    "@module-federation/vite": "^1.26.0",
     "@vitejs/plugin-react": "^6.0.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
