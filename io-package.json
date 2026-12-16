@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "wastemanager",
-    "version": "0.21.9",
+    "version": "0.21.10",
     "titleLang": {
       "de": "Abfallmanager",
       "en": "Waste Manager",
@@ -35,7 +35,7 @@
     "mode": "daemon",
     "type": "date-and-time",
     "connectionType": "local",
-    "dataSource": "push",
+    "dataSource": "none",
     "compact": true,
     "enabled": true,
     "messagebox": true,
@@ -81,6 +81,19 @@
       "calendar"
     ],
     "news": {
+      "0.21.10": {
+        "en": "Translated Admin and VIS 2, corrected state definitions and added English bin IDs with legacy support.",
+        "de": "Admin und VIS 2 übersetzt, Datenpunkte korrigiert und englische Tonnen-IDs mit Unterstützung alter IDs ergänzt.",
+        "ru": "Переведены Admin и VIS 2, исправлены объекты и добавлены английские ID баков с поддержкой старых.",
+        "pt": "Admin e VIS 2 traduzidos, estados corrigidos e IDs em inglês compatíveis com os antigos.",
+        "nl": "Admin en VIS 2 vertaald, gegevenspunten hersteld en Engelse bak-ID’s met behoud van oude ID’s toegevoegd.",
+        "fr": "Traduction d’Admin et VIS 2, correction des états et ajout d’identifiants anglais compatibles avec les anciens.",
+        "it": "Tradotti Admin e VIS 2, corretti gli stati e aggiunti ID inglesi compatibili con i precedenti.",
+        "es": "Traducciones de Admin y VIS 2, estados corregidos e identificadores en inglés compatibles con los anteriores.",
+        "pl": "Przetłumaczono Admin i VIS 2, poprawiono stany i dodano angielskie ID z obsługą starych.",
+        "uk": "Перекладено Admin і VIS 2, виправлено стани й додано англійські ID з підтримкою старих.",
+        "zh-cn": "翻译了 Admin 和 VIS 2，修正状态定义，新增英文垃圾桶标识符并兼容旧标识符。"
+      },
       "0.21.9": {
         "en": "Updated repository metadata, responsive Admin settings and release verification.",
         "de": "Repository-Metadaten, responsives Admin-Layout und Release-Prüfung aktualisiert.",
@@ -106,50 +119,15 @@
         "pl": "Pierwsze wydanie jako iobroker.wastemanager. Dostępna jest instrukcja migracji.",
         "uk": "Перший випуск під назвою iobroker.wastemanager. Доступна інструкція з переходу.",
         "zh-cn": "首次以 iobroker.wastemanager 名称发布。现已提供迁移说明。"
-      },
-      "0.21.7": {
-        "en": "Fixed Developer Portal metadata checks and automated npm releases.",
-        "de": "Metadaten für das Developer Portal korrigiert und npm-Veröffentlichung automatisiert.",
-        "ru": "Исправлены метаданные для Developer Portal и автоматизирована публикация в npm.",
-        "pt": "Corrigidos os metadados para o Developer Portal e automatizada a publicação no npm.",
-        "nl": "Metadata voor het Developer Portal gecorrigeerd en publicatie op npm geautomatiseerd.",
-        "fr": "Métadonnées corrigées pour le Developer Portal et publication sur npm automatisée.",
-        "it": "Corretti i metadati per il Developer Portal e automatizzata la pubblicazione su npm.",
-        "es": "Corregidos los metadatos para el Developer Portal y automatizada la publicación en npm.",
-        "pl": "Poprawiono metadane dla Developer Portal i zautomatyzowano publikację w npm.",
-        "uk": "Виправлено метадані для Developer Portal та автоматизовано публікацію в npm.",
-        "zh-cn": "修正了 Developer Portal 的元数据，并实现了 npm 自动发布。"
-      },
-      "0.21.6": {
-        "en": "Improved adapter metadata and publication checks",
-        "de": "Adapter-Metadaten und Veröffentlichungsprüfungen verbessert",
-        "ru": "Улучшены метаданные адаптера и проверки публикации",
-        "pt": "Melhorados os metadados do adaptador e as verificações de publicação",
-        "nl": "Adaptermetadata en publicatiecontroles verbeterd",
-        "fr": "Métadonnées de l'adaptateur et vérifications de publication améliorées",
-        "it": "Migliorati i metadati dell'adattatore e i controlli di pubblicazione",
-        "es": "Mejorados los metadatos del adaptador y las comprobaciones de publicación",
-        "pl": "Ulepszono metadane adaptera i kontrole publikacji",
-        "uk": "Покращено метадані адаптера та перевірки публікації",
-        "zh-cn": "改进了适配器元数据和发布检查"
-      },
-      "0.21.5": {
-        "en": "Improved adapter metadata and publication checks",
-        "de": "Adapter-Metadaten und Veröffentlichungsprüfungen verbessert",
-        "ru": "Улучшены метаданные адаптера и проверки публикации",
-        "pt": "Melhorados os metadados do adaptador e as verificações de publicação",
-        "nl": "Adaptermetadata en publicatiecontroles verbeterd",
-        "fr": "Métadonnées de l'adaptateur et vérifications de publication améliorées",
-        "it": "Migliorati i metadati dell'adattatore e i controlli di pubblicazione",
-        "es": "Mejorados los metadatos del adaptador y las comprobaciones de publicación",
-        "pl": "Ulepszono metadane adaptera i kontrole publikacji",
-        "uk": "Покращено метадані адаптера та перевірки публікації",
-        "zh-cn": "改进了适配器元数据和发布检查"
       }
     },
     "licenseInformation": {
       "license": "MIT",
       "type": "free"
+    },
+    "docs": {
+      "en": "docs/en/README.md",
+      "de": "docs/de/README.md"
     }
   },
   "native": {
@@ -157,30 +135,30 @@
     "manualEntries": [],
     "bins": [
       {
-        "id": "rest",
-        "name": "Restabfalltonne",
-        "keywords": "Restabfall,Restmüll",
+        "id": "residual",
+        "name": "Residual waste",
+        "keywords": "Restabfall,Restmüll,Residual waste",
         "enabled": true,
         "color": "#4a4a4a"
       },
       {
-        "id": "gelb",
-        "name": "Wertstofftonne",
-        "keywords": "Wertstoff,Gelbe Tonne,Gelber Sack",
+        "id": "yellow",
+        "name": "Recyclables",
+        "keywords": "Wertstoff,Gelbe Tonne,Gelber Sack,Recyclables,Yellow bin",
         "enabled": true,
         "color": "#e8d122"
       },
       {
-        "id": "bio",
-        "name": "Biotonne",
-        "keywords": "Bioabfall,Biotonne",
+        "id": "organic",
+        "name": "Organic waste",
+        "keywords": "Bioabfall,Biotonne,Organic waste",
         "enabled": false,
         "color": "#81552e"
       },
       {
-        "id": "papier",
-        "name": "Papiertonne",
-        "keywords": "Papier,Pappe",
+        "id": "paper",
+        "name": "Paper",
+        "keywords": "Papier,Pappe,Paper,Cardboard",
         "enabled": false,
         "color": "#2269ae"
       }

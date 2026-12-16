@@ -1,0 +1,1 @@
+{"extends":"@tsconfig/node22/tsconfig.json","compilerOptions":{"jsx":"react-jsx","checkJs":true,"allowJs":true,"noEmit":true,"resolveJsonModule":true,"noImplicitAny":false,"types":["node"]},"include":["lib/**/*.js","main.js","lib/config.d.ts","src-widgets-jsvite/src/model.mjs"]}

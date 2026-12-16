@@ -22,10 +22,13 @@
     "name": "vite-preload-helper"
   },
   "src/WasteBinWidget.jsx": {
-    "file": "assets/WasteBinWidget-DcpIcCxh.js",
+    "file": "assets/WasteBinWidget-BYju0nTI.js",
     "name": "WasteBinWidget",
     "src": "src/WasteBinWidget.jsx",
     "isEntry": true,
+    "imports": [
+      "src/translations.js"
+    ],
     "assets": [
       "assets/rest-D_EqaKKT.png",
       "assets/gelb-37pB2g_1.png",
@@ -50,7 +53,7 @@
     "src": "src/assets/rest.png"
   },
   "src/translations.js": {
-    "file": "assets/translations-Beb5YBQ3.js",
+    "file": "assets/translations-BhstW01a.js",
     "name": "translations",
     "src": "src/translations.js",
     "isEntry": true

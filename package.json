@@ -1,6 +1,6 @@
 {
   "name": "iobroker.wastemanager",
-  "version": "0.21.9",
+  "version": "0.21.10",
   "description": "Local waste collection dates from ICS and manual entries",
   "main": "main.js",
   "author": "Andre Rudat <xbrrudi@gmx.de>",
@@ -20,7 +20,7 @@
     "node": ">=22.19.0"
   },
   "dependencies": {
-    "@iobroker/adapter-core": "^3.2.3"
+    "@iobroker/adapter-core": "^3.4.3"
   },
   "scripts": {
     "test": "node --test test/*.test.js",
@@ -33,7 +33,10 @@
     "test:controller": "node test/controller.cjs",
     "test:widget-browser": "node test/widget-browser.cjs",
     "test:package": "mocha test/package.cjs",
-    "test:integration": "mocha test/integration.cjs"
+    "test:integration": "mocha test/integration.cjs",
+    "lint": "eslint main.js lib src-admin/src/Components.jsx src-widgets-jsvite/src",
+    "translate": "translate-adapter",
+    "typecheck": "tsc --noEmit"
   },
   "files": [
     "main.js",
@@ -42,7 +45,9 @@
     "assets/",
     "io-package.json",
     "README.md",
-    "README.de.md",
+    "docs/de/README.md",
+    "docs/en/README.md",
+    "DEVELOPMENT.md",
     "LICENSE",
     "vis/",
     "www/",
@@ -69,10 +74,19 @@
     "compat/"
   ],
   "devDependencies": {
-    "@iobroker/testing": "^6.3.0",
+    "@alcalzone/release-script": "^5.2.1",
+    "@alcalzone/release-script-plugin-iobroker": "^5.2.0",
+    "@alcalzone/release-script-plugin-license": "^5.2.2",
+    "@alcalzone/release-script-plugin-manual-review": "^5.2.0",
+    "@iobroker/adapter-dev": "^2.0.0",
+    "@iobroker/eslint-config": "^2.3.4",
+    "@iobroker/testing": "^6.3.6",
+    "@tsconfig/node22": "^22.0.8",
+    "@types/node": "^22.20.8",
     "ajv": "^8.20.0",
     "esbuild": "^0.28.2",
-    "playwright": "^1.58.2"
+    "playwright": "^1.66.0",
+    "typescript": "^5.9.3"
   },
   "homepage": "https://github.com/Xbrrudi/ioBroker.wastemanager#readme",
   "bugs": {

@@ -1,29 +1,29 @@
 [
   {
-    "id": "rest",
-    "name": "Restabfalltonne",
-    "keywords": "Restabfall,Restmüll",
+    "id": "residual",
+    "name": "Residual waste",
+    "keywords": "Restabfall,Restmüll,Residual waste",
     "enabled": true,
     "color": "#4a4a4a"
   },
   {
-    "id": "gelb",
-    "name": "Wertstofftonne",
-    "keywords": "Wertstoff,Gelbe Tonne,Gelber Sack",
+    "id": "yellow",
+    "name": "Recyclables",
+    "keywords": "Wertstoff,Gelbe Tonne,Gelber Sack,Recyclables,Yellow bin",
     "enabled": true,
     "color": "#e8d122"
   },
   {
-    "id": "bio",
-    "name": "Biotonne",
-    "keywords": "Bioabfall,Biotonne",
+    "id": "organic",
+    "name": "Organic waste",
+    "keywords": "Bioabfall,Biotonne,Organic waste",
     "enabled": false,
     "color": "#81552e"
   },
   {
-    "id": "papier",
-    "name": "Papiertonne",
-    "keywords": "Papier,Pappe",
+    "id": "paper",
+    "name": "Paper",
+    "keywords": "Papier,Pappe,Paper,Cardboard",
     "enabled": false,
     "color": "#2269ae"
   }

@@ -1,14 +1,5 @@
-# VIS-2 Integration – Stand v0.8.0
+# VIS 2 examples
 
-Enthalten sind vier freigestellte, fotorealistische PNG-Bilder unter `assets/`.
+The native Waste Manager widget is registered automatically. See the [user guide](../README.md).
 
-**Sofortiger manueller VIS-2-Test:** Ein Standard-HTML-Widget auf die Seite ziehen,
-`widget-html-template.html` in das HTML-Feld übernehmen, Bildpfad bei Bedarf
-auf `rest.png`, `bio.png` oder `papier.png` ändern. Widget-Hintergrund transparent,
-Breite/Höhe und Position im VIS-2-Editor einstellen. Die VIS-2-eigene
-Sichtbarkeitsbedingung auf `wastemanager.0.bins.gelb.visible == true` setzen.
-Die Tonne verschwindet dann ohne sichtbaren Hintergrund.
-
-**Noch nicht vorhanden:** Automatische Registrierung einer nativen VIS-2-Widgetgruppe.
-Diese erfordert ein separates, nach VIS-2-Spezifikation gebautes Widgetset.
-Eine automatische Registrierung wird mit diesem Paket nicht behauptet.
+The optional HTML examples use English state paths. The original filenames remain available for existing references. Adjust the instance number and bind visibility to the corresponding boolean state, for example `wastemanager.0.bins.yellow.visible`. Both sets of image filenames are included. See the [migration guide](../docs/en/README.md).

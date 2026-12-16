@@ -1,10 +1,10 @@
 'use strict';
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');const {createRequire}=require('node:module');
 const localRequire=createRequire(require.resolve('../main'));const {wrap}=require('../lib/ics-blocks');
-async function harness(config,initial){
+async function harness(config,initial,objects=new Map()){
  let clock=initial,tick;const states=new Map(),logs=[];const instance={_id:'system.adapter.wastemanager.0',native:structuredClone(config)};let writes=0;
  class FakeDate extends Date {constructor(...args){super(...(args.length?args:[clock]));}}
- class Adapter{constructor(options){assert.equal(options.name,'wastemanager');this.namespace=options.name+'.0';this.config=structuredClone(config);this.log={warn:m=>logs.push(m),error:m=>logs.push(m),info:()=>{}};}on(event,handler){if(event==='unload')this.unload=handler;}setInterval(fn,delay){assert.equal(delay,60000);tick=fn;return 1;}clearInterval(handle){assert.equal(handle,1);assert.ok(tick);tick=undefined;}async getForeignObjectAsync(){return structuredClone(instance);}async setForeignObjectAsync(id,value){instance.native=structuredClone(value.native);writes++;}async setObjectNotExistsAsync(){}async subscribeStatesAsync(){}async setStateAsync(id,value){states.set(id,value);}}
+ class Adapter{constructor(options){assert.equal(options.name,'wastemanager');this.namespace=options.name+'.0';this.config=structuredClone(config);this.log={warn:m=>logs.push(m),error:m=>logs.push(m),info:()=>{}};}on(event,handler){if(event==='unload')this.unload=handler;}setInterval(fn,delay){assert.equal(delay,60000);tick=fn;return 1;}clearInterval(handle){assert.equal(handle,1);assert.ok(tick);tick=undefined;}async getForeignObjectAsync(){return structuredClone(instance);}async setForeignObjectAsync(id,value){instance.native=structuredClone(value.native);writes++;}async getObjectAsync(id){return objects.get(id);}async extendObjectAsync(id,patch){const old=objects.get(id);objects.set(id,{...patch,common:{...old?.common,...patch.common}});}async subscribeStatesAsync(){}async setStateAsync(id,value){states.set(id,value);}}
  const context={require:name=>name==='@iobroker/adapter-core'?{Adapter}:localRequire(name),module:{exports:{}},Date:FakeDate};
  vm.runInNewContext(fs.readFileSync(require.resolve('../main'),'utf8'),context);const adapter=new context.module.exports();await adapter.onReady();return {adapter,states,logs,instance,writes:()=>writes,setTime:v=>clock=v,tick:()=>tick()};
 }
@@ -21,6 +21,7 @@ test('Deaktivierte Bereinigung lässt gespeicherte Alttermine unverändert',asyn
 test('Kopierte Alt-Konfiguration erhält ICS-Typzuweisung, manuelle Korrekturen und Einstellungen',async()=>{
  const config=structuredClone(require('../io-package.json').native);
  config.autoCleanup=false;
+ config.bins.forEach((b,i)=>b.id=['rest','gelb','bio','papier'][i]);
  config.icsText='BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//ioBroker//Abfallmanager//DE\nBEGIN:VEVENT\nUID:legacy-explicit-type\nDTSTART;VALUE=DATE:20270104\nSUMMARY:Sonderabholung\nX-ABFALLMANAGER-TYPE:papier\nEND:VEVENT\nEND:VCALENDAR';
  config.manualEntries=JSON.stringify([{date:'2027-01-06',originalDate:'2027-01-05',action:'move',type:'rest',title:'Verschoben'},{date:'2020-01-01',type:'bio',title:'Archiv'}]);
  config.importedEntries=[{date:'2027-01-04',type:'papier',title:'Sonderabholung'}];
@@ -38,4 +39,41 @@ test('Kopierte Alt-Konfiguration erhält ICS-Typzuweisung, manuelle Korrekturen 
  assert.equal(h.states.get('bins.papier.image').val,'/adapter/wastemanager/papier.png');
  assert.ok(JSON.parse(h.states.get('display.json').val).every(e=>e.image.startsWith('/adapter/wastemanager/')));
  assert.deepEqual(h.logs,[]);
+});
+
+test('Repair existing metadata, retain history settings and warn on invalid IDs', async () => {
+ const config=structuredClone(require('../io-package.json').native);
+ config.bins.push({id:'invalid.id',enabled:true});
+ const objects=new Map([['cleanup.trigger',{type:'state',common:{read:true,custom:{history:true}}}]]);
+ const {logs,states}=await harness(config,Date.now(),objects);
+ const trigger=objects.get('cleanup.trigger').common;
+ assert.equal(trigger.read,false);
+ assert.equal(trigger.write,true);
+ assert.equal(trigger.role,'button');
+ assert.equal(trigger.custom.history,true);
+ assert.equal(objects.get('bins').type,'folder');
+ assert.equal(objects.get('bins.yellow').type,'channel');
+ assert.equal(objects.get('display.visible').common.role,'indicator');
+ assert.ok(!states.has('bins.invalid.id.visible'));
+ assert.match(logs.join(' '),/Skipping invalid bin ID/);
+});
+
+test('Legacy paths remain live across starts without overwriting separate bins',async()=>{
+ const config=structuredClone(require('../io-package.json').native);
+ config.autoCleanup=false;
+ config.bins.forEach((b,i)=>b.id=['rest','gelb','bio','papier'][i]);
+ config.manualEntries=[{date:'2027-01-02',type:'gelb',title:'New'}];
+ const now=new Date(2027,0,1).getTime();
+ for(let i=0;i<2;i++){
+  const h=await harness(config,now);
+  assert.equal(h.writes(),0);
+  for(const [a,b] of Object.entries({rest:'residual',gelb:'yellow',bio:'organic',papier:'paper'})){
+   for(const prop of ['visible','date'])assert.equal(h.states.get(`bins.${a}.${prop}`).val,h.states.get(`bins.${b}.${prop}`).val);
+   assert.deepEqual(fs.readFileSync(require.resolve('../www/'+a+'.png')),fs.readFileSync(require.resolve('../www/'+b+'.png')));
+  }
+ }
+ config.bins.push({id:'yellow',enabled:true,name:'Other'});
+ const h=await harness(config,now);
+ assert.equal(h.states.get('bins.yellow.visible').val,false);
+ assert.equal(h.states.get('bins.gelb.visible').val,true);
 });

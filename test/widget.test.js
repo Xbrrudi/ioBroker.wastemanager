@@ -6,7 +6,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
 function widget({data={},getState=async()=>({val:'[]'}),subscribe}={}){
  const calls={subscribe:[],unsubscribe:[]};const socket={getState,subscribeState:(id,cb)=>{calls.subscribe.push({id,cb});return subscribe?subscribe(id,cb):Promise.resolve();},unsubscribeState:(id,cb)=>calls.unsubscribe.push({id,cb})};
  class Base{constructor(props){this.props=props;const fields=this.constructor.getWidgetInfo().visAttrs.flatMap(g=>g.fields);this.state={rxData:{...Object.fromEntries(fields.map(f=>[f.name,f.default])),...data}};}setState(value){this.state={...this.state,...value};}componentDidMount(){}componentWillUnmount(){}renderWidgetBody(){} }
- const context={require:widgetRequire,module:{exports:{}},exports:{},window:{visRxWidget:Base},setInterval:()=>1,clearInterval:()=>{},console};context.exports=context.module.exports;vm.runInNewContext(compiled,context);const Class=context.module.exports.default;const item=new Class({context:{socket},editMode:false});item.componentDidMount();return {item,calls,Class,socket};
+ const context={require:widgetRequire,module:{exports:{}},exports:{},window:{visRxWidget:Base},setInterval:()=>1,clearInterval:()=>{},console};context.exports=context.module.exports;vm.runInNewContext(compiled,context);const Class=context.module.exports.default;const item=new Class({context:{socket,lang:'de'},editMode:false});item.componentDidMount();return {item,calls,Class,socket};
 }
 const future=[{date:'2027-01-01',type:'rest'},{date:'2027-01-01',type:'gelb'},{date:'2027-01-01',type:'bio'},{date:'2027-01-01',type:'papier'}];
 test('VIS-Registrierung: ESM pro Collection, Federation-Namen und Exposes stimmen überein',()=>{const io=require('../io-package.json');const c=io.common.visWidgets.vis2WastemanagerWidgets;assert.equal(c.bundlerType,'module');assert.ok(io.common.restartAdapters.includes('vis-2'));const mf=require('../widgets/wastemanager/mf-manifest.json');assert.equal(mf.name,c.name);assert.deepEqual(mf.exposes.map(e=>e.name).sort(),['WasteBinWidget','translations']);assert.ok(mf.shared.some(e=>e.name==='react/jsx-runtime'&&e.singleton));assert.ok(!fs.existsSync(path.resolve(__dirname,'../widgets/wastemanager/index.html')));});
@@ -19,7 +19,7 @@ test('Fehlende Termine: unsichtbar, Hinweis oder Platzhalter; Editorvorschau',as
 test('Fehlerhafte Daten führen zu leerem Widget statt Browserabsturz',async()=>{const {item,calls}=widget();await tick();calls.subscribe[0].cb('',{val:'kein JSON'});assert.equal(item.state.collections.length,0);assert.ok(item.state.collectionError);assert.equal(item.renderWidgetBody({}),null);item.componentWillUnmount();});
 test('Größe, Abstand, Schatten und Text werden berücksichtigt',async()=>{const {item}=widget({getState:async()=>({val:JSON.stringify(future.slice(0,2))}),data:{binWidth:100,binHeight:160,binGap:20,showShadow:false,showText:true,textSize:20,textColor:'#123456'}});await tick();const html=widgetRequire('react-dom/server').renderToStaticMarkup(item.renderWidgetBody({}));assert.ok(html.includes('<svg'));assert.ok(html.includes('width="100"'));assert.ok(html.includes('height="160"'));assert.ok(html.includes('fill="#123456"'));assert.ok(html.includes('font-size="20"'));assert.ok(html.includes('filter:none'));assert.ok(html.includes('Restabfall'));assert.ok(html.includes('01.01.2027'));item.componentWillUnmount();});
 test('Duplikate, ungültige Tonnen und ungültige Datumswerte werden nicht angezeigt',async()=>{const {item}=widget({getState:async()=>({val:JSON.stringify([...future,future[0],{type:'evil',date:'2027-01-01'},{type:'rest',date:'2027-02-30'}])})});await tick();assert.equal(item.state.collections.length,4);item.componentWillUnmount();});
-test('Bestehendes Zeitfenster: zwei Tage vorher und Ausblenden ab 18 Uhr',()=>{const {calculate}=require('../lib/schedule');const bins=require('../lib/default-bins.json').map(b=>({...b,enabled:true}));const rows=future.map(e=>({...e,title:e.type}));assert.equal(calculate(rows,bins,2,18,new Date(2026,11,29)).visible.length,0);assert.equal(calculate(rows,bins,2,18,new Date(2026,11,30)).visible.length,4);assert.equal(calculate(rows,bins,2,18,new Date(2027,0,1,17,59)).visible.length,4);assert.equal(calculate(rows,bins,2,18,new Date(2027,0,1,18,0)).visible.length,0);});
+test('Bestehendes Zeitfenster: zwei Tage vorher und Ausblenden ab 18 Uhr',()=>{const {calculate}=require('../lib/schedule');const bins=require('../lib/default-bins.json').map(b=>({...b,enabled:true}));const rows=future.map((e,i)=>({...e,type:bins[i].id,title:e.type}));assert.equal(calculate(rows,bins,2,18,new Date(2026,11,29)).visible.length,0);assert.equal(calculate(rows,bins,2,18,new Date(2026,11,30)).visible.length,4);assert.equal(calculate(rows,bins,2,18,new Date(2027,0,1,17,59)).visible.length,4);assert.equal(calculate(rows,bins,2,18,new Date(2027,0,1,18,0)).visible.length,0);});
 
 test('Fester Anker und skalierbare SVG-Geometrie bleiben bei wechselnden Tonnen stabil',async()=>{
   const {item,calls}=widget();await tick();
@@ -57,3 +57,17 @@ test('Nur neue Widgets erhalten Prozent-Defaults; vorhandene Styles werden beim 
  item.state.style={left:'42px',top:'81px',width:'350px',height:'150px'};const before=JSON.stringify(item.state.style);const props={style:{left:'42px',top:'81px',width:'350px',height:'150px'}};item.renderWidgetBody(props);assert.equal(JSON.stringify(item.state.style),before);assert.equal(props.style.top,'81px');item.componentWillUnmount();
 });
 
+test('English IDs, localized labels and literal user text',async()=>{
+ const rows=require('../lib/default-bins.json').map(({id})=>({type:id,date:'2027-01-01'}));
+ const {item,calls}=widget({getState:async()=>({val:JSON.stringify(rows)}),data:{showText:true}});
+ await tick();
+ item.props.context.lang='fr';
+ const html=widgetRequire('react-dom/server').renderToStaticMarkup(item.renderWidgetBody({}));
+ assert.ok(html.includes('Déchets résiduels'));
+ assert.equal((html.match(/<image /g)||[]).length,4);
+ calls.subscribe[0].cb('',{val:'[]'});
+ item.state.rxData.emptyMode='message';
+ item.state.rxData.emptyText='Today';
+ assert.equal(item.renderWidgetBody({}).props.children,'Today');
+ item.componentWillUnmount();
+});
