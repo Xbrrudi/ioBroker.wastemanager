@@ -1,14 +1,14 @@
 {
-  "i18n": false,
+  "i18n": true,
   "type": "tabs",
   "items": {
     "general": {
       "type": "panel",
-      "label": "Allgemein / ICS",
+      "label": "wm_General / ICS",
       "items": {
         "importHelp": {
           "type": "staticText",
-          "text": "ICS-Datei auswählen, Import prüfen und Konflikte bestätigen. Weitere Dateien ergänzen die vorhandenen Termine.",
+          "text": "wm_Select an ICS file, review conflicts and confirm. Further files add dates.",
           "xs": 12,
           "sm": 12,
           "md": 12,
@@ -17,7 +17,7 @@
         },
         "cleanupInfo": {
           "type": "staticText",
-          "text": "Abgelaufene Termine werden aus dem gespeicherten ICS-Kalender und den manuellen Terminen entfernt. Standard: am Tag nach der Abholung. Manuelle Sofortbereinigung über den Datenpunkt cleanup.trigger.",
+          "text": "wm_Expired ICS and manual dates are deleted the next day by default. Run cleanup.trigger for immediate cleanup.",
           "xs": 12,
           "sm": 12,
           "md": 12,
@@ -26,7 +26,7 @@
         },
         "autoCleanup": {
           "type": "checkbox",
-          "label": "Abgelaufene Termine automatisch löschen",
+          "label": "wm_Automatically delete expired dates",
           "newLine": true,
           "xs": 12,
           "sm": 12,
@@ -36,7 +36,7 @@
         },
         "retentionDays": {
           "type": "number",
-          "label": "Tage nach Abholung aufbewahren (0 = am Abholtag, 1 = am Folgetag)",
+          "label": "wm_Days to keep after collection (0 = same day, 1 = next day)",
           "min": 0,
           "max": 365,
           "newLine": true,
@@ -62,36 +62,36 @@
     },
     "binsTab": {
       "type": "panel",
-      "label": "Tonnenarten",
+      "label": "wm_Waste types",
       "items": {
         "bins": {
           "type": "table",
-          "label": "Verwendete Abfallarten",
+          "label": "wm_Configured bins",
           "items": [
             {
               "attr": "enabled",
               "type": "checkbox",
-              "title": "Aktiv"
+              "title": "wm_Enabled"
             },
             {
               "attr": "id",
               "type": "text",
-              "title": "Kennung"
+              "title": "wm_Identifier"
             },
             {
               "attr": "name",
               "type": "text",
-              "title": "Bezeichnung"
+              "title": "wm_Name"
             },
             {
               "attr": "keywords",
               "type": "text",
-              "title": "Suchbegriffe (Komma)"
+              "title": "wm_Keywords (comma-separated)"
             },
             {
               "attr": "color",
               "type": "color",
-              "title": "Farbe"
+              "title": "wm_Color"
             }
           ],
           "xs": 12,
@@ -104,11 +104,11 @@
     },
     "dates": {
       "type": "panel",
-      "label": "Termine / Korrekturen",
+      "label": "wm_Dates / Corrections",
       "items": {
         "datesInfo": {
           "type": "staticText",
-          "text": "Importierte und manuelle Termine gemeinsam bearbeiten. Änderungen werden erst mit Speichern übernommen.",
+          "text": "wm_Edit imported and manual dates together. Save to apply changes.",
           "xs": 12,
           "sm": 12,
           "md": 12,
@@ -131,11 +131,11 @@
     },
     "display": {
       "type": "panel",
-      "label": "Anzeige in VIS 2",
+      "label": "wm_Display in VIS 2",
       "items": {
         "daysBefore": {
           "type": "number",
-          "label": "Tage vor der Abholung anzeigen",
+          "label": "wm_Days to show before collection",
           "min": 0,
           "max": 30,
           "xs": 12,
@@ -146,7 +146,7 @@
         },
         "hideHour": {
           "type": "number",
-          "label": "Am Abholtag ausblenden (Stunde 0–24)",
+          "label": "wm_Hide on collection day (hour 0–24)",
           "min": 0,
           "max": 24,
           "xs": 12,
@@ -157,7 +157,7 @@
         },
         "displayHint": {
           "type": "staticText",
-          "text": "Position, Größe und Schatten werden am VIS-2-Widget eingestellt.",
+          "text": "wm_Set position, size and shadow in the VIS 2 widget.",
           "xs": 12,
           "sm": 12,
           "md": 12,

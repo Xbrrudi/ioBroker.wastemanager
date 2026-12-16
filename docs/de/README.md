@@ -1,6 +1,6 @@
 # ioBroker Abfallmanager
 
-[English](README.md)
+[English](../../README.md)
 
 Der Adapter verarbeitet lokale Abfallkalender und benötigt keine herstellerspezifische Hardware.
 
@@ -18,7 +18,7 @@ Das veröffentlichte Paket ist über npm installierbar. Die Aufnahme in ioBroker
 iobroker url iobroker.wastemanager
 ```
 
-Das bisherige [iobroker.abfallmanager 0.21.7](https://www.npmjs.com/package/iobroker.abfallmanager/v/0.21.7) bleibt verfügbar. Der Namenswechsel benötigt eine neue Instanz und eine gezielte Migration. [MIGRATION.md](MIGRATION.md) beschreibt die Übernahme von Terminen, Einstellungen und VIS-2-Projekten. Die alte Instanz nicht löschen.
+Das bisherige [iobroker.abfallmanager 0.21.7](https://www.npmjs.com/package/iobroker.abfallmanager/v/0.21.7) bleibt verfügbar. Der Namenswechsel benötigt eine neue Instanz und eine gezielte Migration. [MIGRATION.md](../../MIGRATION.md) beschreibt die Übernahme von Terminen, Einstellungen und VIS-2-Projekten. Die alte Instanz nicht löschen.
 
 ## Bedienung
 
@@ -34,41 +34,20 @@ ICS unterstützt einzelne VEVENT-Termine mit Datum oder Datum/Uhrzeit, gefaltete
 
 Das native Widget erscheint automatisch unter „Abfallmanager“. Es verwendet Module Federation mit einem ES-Modul-Einstieg und die bestehende VIS-Verbindung. Es liest weiterhin den Datenpunkt `wastemanager.N.display.json`; die unveränderte Adapterlogik bestimmt das konfigurierbare Zeitfenster und die Ausblendung (standardmäßig ab 18 Uhr am Abholtag).
 
-Die vier vorhandenen transparenten Fotografie-PNGs werden in einem SVG ausgegeben. SVG-Viewport und ViewBox besitzen dieselben Pixelabmessungen. Tonnenbreite 120 und Tonnenhöhe 185 ergeben daher eine Bildfläche von 120 × 185 CSS-Pixeln. Die äußere Rahmengröße vergrößert diese Bildfläche nicht. Ein zu kleiner Rahmen begrenzt den Inhalt; er lässt sich im normalen VIS-Editor vergrößern.
+Die vier transparenten Bilder skalieren im SVG proportional zum Rahmen. Breite, Höhe und Abstand bestimmen die Größenverhältnisse.
 
 Die erste sichtbare Tonne beginnt links bei x=0, alle stehen auf derselben Grundlinie. Weitere sichtbare Tonnen folgen rechts mit dem eingestellten Abstand. Reihenfolge: Restabfall, Wertstoff, Bio, Papier. Ausgeblendete Tonnen belegen keinen Platz.
 
 Neue Widgets erhalten über `visDefaultStyle` die Werte left/top 0 %, width 60 % und height 35 %. Bestehende Styles werden nicht migriert oder überschrieben. Auch vorhandene Pixelwerte bleiben erhalten. Die innere SVG-Darstellung verändert weder den äußeren Rahmen noch dessen Drag-/Resize-Verhalten.
 
-Schatten, Beschriftung, Schriftgröße/-farbe, Abstand, Tonnenmaße, Instanz und Leerdarstellung bleiben konfigurierbar. Die bisherigen Datenpunkte bleiben bei erhaltener Altinstanz bestehen. Verweise auf die neue Instanz und deren Assets müssen gemäß [Migrationsplan](MIGRATION.md) angepasst werden.
-
-## Entwicklung und Tests
-
-```
-npm ci
-npm ci --prefix src-admin
-npm run build:admin
-npm ci --prefix src-widgets-jsvite
-npm run build:widgets
-npm test
-npm run check
-npm run test:package
-npm run test:integration
-npm run preflight:widgets
-npm pack
-```
-
-Browser- und Controller-Integrationstests verwenden ausschließlich eine separate Testinstallation. Dazu `IOBROKER_TEST_ROOT` auf deren Verzeichnis setzen; dort müssen Admin 8.3.5 auf 127.0.7.1:18081, js-controller 7.2.5 und die Abfallmanager-Testinstanz eingerichtet sein. Diese Tests verändern deren Konfiguration. `npm run test:browser` und `npm run test:controller` ausführen. Testergebnisse landen in `TEST_OUTPUT_DIR` oder `test-results/`.
-
-Siehe TESTBERICHT.md für ausgeführte Prüfungen und Einschränkungen.
-
-## Veröffentlichung
-
-Siehe [Release-Anleitung](RENAME-RELEASE.md). Der Workflow `release.yml` bleibt deaktiviert. `test-and-release.yml` veröffentlicht über npm Trusted Publishing.
-
-Bei einem Teilfehler in GitHub Actions **Re-run failed jobs** verwenden, damit die erfolgreichen Jobs und das bereits geprüfte Tarball desselben Laufs wiederverwendet werden. Ist die Version bereits auf npm vorhanden, wird die Integrität mit dem geprüften Tarball verglichen.
+Schatten, Beschriftung, Schriftgröße/-farbe, Abstand, Tonnenmaße, Instanz und Leerdarstellung bleiben konfigurierbar. Die bisherigen Datenpunkte bleiben bei erhaltener Altinstanz bestehen. Verweise auf die neue Instanz und deren Assets müssen gemäß [Migrationsplan](../../MIGRATION.md) angepasst werden.
 
 ## Changelog
+
+### 0.21.10
+
+- Admin und VIS 2 in elf Sprachen. Englische Standard-IDs und kompatible bisherige Datenpunkte.
+- Korrigierte Objektdefinitionen, Schreibzugriff für die Bereinigung und sprachunabhängige Suche.
 
 ### 0.21.9
 
@@ -91,4 +70,4 @@ Bei einem Teilfehler in GitHub Actions **Re-run failed jobs** verwenden, damit d
 
 Copyright (c) 2026 Andre Rudat <xbrrudi@gmx.de> and Abfallmanager contributors
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)

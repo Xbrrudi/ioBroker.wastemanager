@@ -55,3 +55,11 @@ Bearbeitete ICS-Einträge behalten ihre UID und Kalendermetadaten. Eine ausdrüc
 ## Migration auf 0.21.3
 
 Keine Projektmigration: bereits gespeicherte Widget-Styles bleiben erhalten. Nur neu angelegte Widgets erhalten die Prozent-Defaults aus dem nativen VIS-Katalog. Die SVG-Bildflächen bleiben bei den konfigurierten Pixelmaßen; ein zu kleiner Rahmen kann im VIS-Editor vergrößert werden. Admin- und Terminlogik bleiben bitgleich. Die Grenze bezüglich der separaten VIS-Containerkorrektur ist in TESTBERICHT.md dokumentiert.
+
+## Englische Standard-IDs ab 0.21.10
+
+Neue Instanzen verwenden `residual`, `yellow`, `organic` und `paper`. Bei alten Instanzen und kopierten Konfigurationen bleiben `rest`, `gelb`, `bio` und `papier` gespeichert. Jeder Start stellt zusätzlich die entsprechenden englischen Pfade unter `bins` bereit. So bleiben alte Bindings, Bildadressen, Historien und Typwerte in JSON nutzbar. Es gibt keine automatische Änderung fremder Projekte. Die alten Pfade bleiben nur bei entsprechenden konfigurierten IDs aktiv. Der Kompromiss mit der englischen Namensregel vermeidet einen erzwungenen Umbau vorhandener Visualisierungen.
+
+Die Zuordnung erfolgt bei jedem Lesen. Eine exakt konfigurierte ID hat immer Vorrang. Sind etwa `gelb` und `yellow` beide vorhanden, werden beide getrennt behandelt. Andere eigene IDs bleiben unverändert. Die vier alten Bezeichner sind für die Zuordnung reserviert. ICS-Felder, manuelle Einträge (auch als JSON-Text), Verschiebungen und Streichungen werden beim Auflösen der Termine berücksichtigt. Der gespeicherte Import-Cache bleibt bis zur nächsten regulären Aktualisierung unverändert. Beide Bildnamensvarianten und beide ID-Sätze funktionieren im Widget.
+
+Für eine vollständige Umstellung zuerst sichern, die englischen Pfade prüfen und Bindings sowie Vergleiche in Skripten anpassen. Erst danach die IDs in der Tabelle ändern. Die alte Konfiguration wiederherzustellen aktiviert die alten Pfade erneut. Bestehende Objekte werden nicht gelöscht.

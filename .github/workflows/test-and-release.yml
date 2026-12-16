@@ -25,6 +25,7 @@ jobs:
         with:
           node-version: '24.x'
           type-checking: true
+          lint: true
 
   adapter-tests:
     if: contains(github.event.head_commit.message, '[skip ci]') == false
@@ -67,6 +68,7 @@ jobs:
       - name: Run unit tests and build release assets
         run: |
           npm test
+          npm run typecheck
           npm run build:admin
           npm run build:widgets
           npm run check
