@@ -76,5 +76,16 @@
   "wm_Missing bin": "Bidone mancante",
   "wm_Entry not found": "Voce non trovata",
   "wm_Missing decision for entry": "Manca decisione per la voce",
-  "wm_Cannot read data": "Lettura impossibile"
+  "wm_Cannot read data": "Lettura impossibile",
+  "wm_Calendar source": "Origine calendario",
+  "wm_ICS subscription (URL)": "Abbonamento ICS (URL)",
+  "wm_ICS subscription URL (HTTPS or webcal)": "URL abbonamento ICS (HTTPS o webcal)",
+  "wm_Subscription update interval (minutes)": "Intervallo di aggiornamento abbonamento (minuti)",
+  "wm_File import is retained but inactive while using a subscription.": "L’importazione dei file viene conservata ma è inattiva durante l’abbonamento.",
+  "wm_Subscribed dates are changed through manual corrections. Save the URL before loading the dates.": "Le date dell’abbonamento vengono modificate tramite correzioni manuali. Salvare l’URL prima di caricare le date.",
+  "wm_Load subscribed dates": "Carica date dell’abbonamento",
+  "wm_Last successful update": "Ultimo aggiornamento riuscito",
+  "wm_Subscription": "Abbonamento",
+  "wm_Collection data unavailable": "Dati non disponibili",
+  "wm_Subscription update failed; last valid dates are retained.": "Aggiornamento abbonamento non riuscito; le ultime date valide vengono conservate."
 }

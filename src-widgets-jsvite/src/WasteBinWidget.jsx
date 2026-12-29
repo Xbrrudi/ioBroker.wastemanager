@@ -5,8 +5,9 @@ import gelb from './assets/gelb.png';
 import bio from './assets/bio.png';
 import papier from './assets/papier.png';
 import icon from './assets/wastemanager.svg';
-import { TYPES, NAMES, instanceId, readDisplay, daysLeft, layout } from './model.mjs';
+import { TYPES, NAMES, instanceId, readDisplay, daysLeft, layout, binAppearance, resolveLanguage, displayRows, formatDate } from './model.mjs';
 const IMAGES = { residual: rest, yellow: gelb, organic: bio, paper: papier, rest, gelb, bio, papier };
+let widgetSequence = 0;
 export default class WasteBinWidget extends window.visRxWidget {
     static getI18nPrefix() {
         return 'wastemanager_';
@@ -62,6 +63,10 @@ export default class WasteBinWidget extends window.visRxWidget {
                             max: 1500,
                             default: 185,
                         },
+                        {
+                            name: 'displayMode', label: 'Display mode', type: 'select', default: 'all',
+                            options: [{ value: 'all', label: 'All bins in period' }, { value: 'next', label: 'Next collection day only' }],
+                        },
                         { name: 'binGap', label: 'Gap (ratio)', type: 'number', min: 0, max: 200, default: 12 },
                         { name: 'showShadow', label: 'Show shadow', type: 'checkbox', default: true },
                         {
@@ -79,6 +84,20 @@ export default class WasteBinWidget extends window.visRxWidget {
                     label: 'Labels',
                     fields: [
                         { name: 'showText', label: 'Show text', type: 'checkbox', default: false },
+                        { name: 'showBinName', label: 'Show bin name', type: 'checkbox', default: true },
+                        { name: 'showDate', label: 'Show collection date', type: 'checkbox', default: true },
+                        { name: 'showRemaining', label: 'Show remaining days', type: 'checkbox', default: true },
+                        {
+                            name: 'language', label: 'Language', type: 'select', default: 'auto',
+                            options: [
+                                { value: 'auto', label: 'Automatic' }, { value: 'de', label: 'Deutsch' },
+                                { value: 'en', label: 'English' }, { value: 'ru', label: 'Русский' },
+                                { value: 'pt', label: 'Português' }, { value: 'nl', label: 'Nederlands' },
+                                { value: 'fr', label: 'Français' }, { value: 'it', label: 'Italiano' },
+                                { value: 'es', label: 'Español' }, { value: 'pl', label: 'Polski' },
+                                { value: 'uk', label: 'Українська' }, { value: 'zh-cn', label: '简体中文' },
+                            ],
+                        },
                         { name: 'textSize', label: 'Text size (px)', type: 'number', min: 8, max: 100, default: 14 },
                         { name: 'textColor', label: 'Text color', type: 'color', default: '#ffffff' },
                         {
@@ -105,6 +124,7 @@ export default class WasteBinWidget extends window.visRxWidget {
         super(props);
         this.state = { ...this.state, collections: [], collectionError: '', collectionLoaded: false };
         this.subscriptionGeneration = 0;
+        this.filterPrefix = `wastemanager-bin-color-${++widgetSequence}`;
         this.mounted = false;
     }
     componentDidMount() {
@@ -177,15 +197,14 @@ export default class WasteBinWidget extends window.visRxWidget {
             });
     }
     renderWidgetBody(props) {
-        const language =
-            this.props.context.lang || window.document?.documentElement.lang || window.navigator?.language || 'en';
-        const lang = language.toLowerCase().split('-')[0];
-        const t = key => translations[lang === 'zh' ? 'zh-cn' : lang]?.[key] ?? key;
         super.renderWidgetBody(props);
         const data = this.state.rxData;
+        const lang = resolveLanguage(data.language, this.props.context.lang, WasteBinWidget.getLanguage?.(), window.document?.documentElement.lang, window.navigator?.language);
+        const t = key => translations[lang]?.[key] ?? key;
+        const binName = e => e.name && e.name !== NAMES[e.type] ? e.name : t(NAMES[e.type] || e.title || e.type);
         const edit = !!this.props.editMode;
         const preview = !this.state.collections.length && (edit || data.emptyMode === 'bins');
-        const rows = preview ? TYPES.map(type => ({ type, date: '', title: NAMES[type] })) : this.state.collections;
+        const rows = preview ? TYPES.map(type => ({ type, date: '', title: NAMES[type] })) : displayRows(this.state.collections, data.displayMode);
         const geometry = layout(data, rows.length);
         const color = data.textColor || '#ffffff';
         if (!rows.length) {
@@ -202,7 +221,8 @@ export default class WasteBinWidget extends window.visRxWidget {
             }
             return null;
         }
-        const textHeight = data.showText ? geometry.fontSize * 4.5 : 0;
+        const lineCount = data.showText ? [data.showBinName, data.showDate, data.showRemaining].filter(v => v !== false).length : 0;
+        const textHeight = lineCount ? geometry.fontSize * (lineCount * 1.3 + 0.6) : 0;
         const canvasWidth = geometry.totalWidth + 12;
         const canvasHeight = geometry.height + textHeight + 12;
         // VIS owns the outer position and size. The SVG uses the complete widget body as its
@@ -232,11 +252,18 @@ export default class WasteBinWidget extends window.visRxWidget {
                         fontFamily: 'inherit',
                     }}
                     role="img"
-                    aria-label={preview ? t('Bin preview') : rows.map(e => t(NAMES[e.type])).join(', ')}
+                    aria-label={preview ? t('Bin preview') : rows.map(binName).join(', ')}
                 >
                     {rows.map((e, index) => {
                         const x = index * (geometry.width + geometry.gap);
                         const left = e.date ? daysLeft(e.date) : null;
+                        const appearance = binAppearance(e.type, e.color);
+                        const filterId = `${this.filterPrefix}-${index}`;
+                        const filters = [appearance.matrix && `url(#${filterId})`, data.showShadow !== false && `drop-shadow(2px 5px 3px rgba(0,0,0,${geometry.shadow}))`].filter(Boolean).join(' ') || 'none';
+                        const lines = [];
+                        if (data.showBinName !== false) lines.push(binName(e));
+                        if (data.showDate !== false) lines.push(e.date ? formatDate(e.date, lang) : t('Preview'));
+                        if (data.showRemaining !== false) lines.push(left === null ? '' : left === 0 ? t('Today') : left === 1 ? t('Tomorrow') : left > 0 ? t('In %s days').replace('%s', left) : t('%s days ago').replace('%s', Math.abs(left)));
                         return (
                             <g
                                 key={e.type}
@@ -245,54 +272,24 @@ export default class WasteBinWidget extends window.visRxWidget {
                                 data-date={e.date}
                             >
                                 <image
-                                    href={IMAGES[e.type]}
+                                    href={IMAGES[appearance.imageType]}
                                     x={x}
                                     y="0"
                                     width={geometry.width}
                                     height={geometry.height}
                                     preserveAspectRatio="xMidYMid meet"
                                     style={{
-                                        filter:
-                                            data.showShadow === false
-                                                ? 'none'
-                                                : `drop-shadow(2px 5px 3px rgba(0,0,0,${geometry.shadow}))`,
+                                        filter: filters,
                                     }}
                                 />
-                                <title>{t(NAMES[e.type]) + (e.date ? ` – ${e.date}` : '')}</title>
-                                {data.showText && (
-                                    <text
-                                        x={x + geometry.width / 2}
-                                        y={geometry.height + geometry.fontSize + 4}
-                                        textAnchor="middle"
-                                        fill={color}
-                                        fontSize={geometry.fontSize}
-                                    >
-                                        <tspan
-                                            x={x + geometry.width / 2}
-                                            dy="0"
-                                        >
-                                            {t(NAMES[e.type])}
-                                        </tspan>
-                                        <tspan
-                                            x={x + geometry.width / 2}
-                                            dy="1.3em"
-                                        >
-                                            {e.date ? e.date.split('-').reverse().join('.') : t('Preview')}
-                                        </tspan>
-                                        <tspan
-                                            x={x + geometry.width / 2}
-                                            dy="1.3em"
-                                        >
-                                            {left === null
-                                                ? ''
-                                                : left === 0
-                                                  ? t('Today')
-                                                  : left === 1
-                                                    ? t('Tomorrow')
-                                                    : left > 0
-                                                      ? t('In %s days').replace('%s', left)
-                                                      : t('%s days ago').replace('%s', Math.abs(left))}
-                                        </tspan>
+                                {appearance.matrix && (
+                                    <defs><filter id={filterId} colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={appearance.matrix}/></filter></defs>
+                                )}
+                                <title>{binName(e) + (e.date ? ` – ${formatDate(e.date, lang)}` : '')}</title>
+                                {lineCount > 0 && (
+                                    <text x={x + geometry.width / 2} y={geometry.height + geometry.fontSize + 4}
+                                        textAnchor="middle" fill={color} fontSize={geometry.fontSize}>
+                                        {lines.map((line, lineIndex) => <tspan key={lineIndex} x={x + geometry.width / 2} dy={lineIndex ? '1.3em' : '0'}>{line}</tspan>)}
                                     </text>
                                 )}
                             </g>

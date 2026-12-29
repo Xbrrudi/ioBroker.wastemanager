@@ -76,5 +76,16 @@
   "wm_Missing bin": "Немає бака",
   "wm_Entry not found": "Запис не знайдено",
   "wm_Missing decision for entry": "Немає рішення для запису",
-  "wm_Cannot read data": "Помилка читання"
+  "wm_Cannot read data": "Помилка читання",
+  "wm_Calendar source": "Джерело календаря",
+  "wm_ICS subscription (URL)": "Підписка ICS (URL)",
+  "wm_ICS subscription URL (HTTPS or webcal)": "URL підписки ICS (HTTPS або webcal)",
+  "wm_Subscription update interval (minutes)": "Інтервал оновлення підписки (хвилини)",
+  "wm_File import is retained but inactive while using a subscription.": "Імпорт файлів збережено, але він неактивний під час підписки.",
+  "wm_Subscribed dates are changed through manual corrections. Save the URL before loading the dates.": "Дати підписки змінюються вручну. Збережіть URL перед завантаженням дат.",
+  "wm_Load subscribed dates": "Завантажити дати підписки",
+  "wm_Last successful update": "Останнє успішне оновлення",
+  "wm_Subscription": "Підписка",
+  "wm_Collection data unavailable": "Дані недоступні",
+  "wm_Subscription update failed; last valid dates are retained.": "Не вдалося оновити підписку; останні дійсні дати збережено."
 }

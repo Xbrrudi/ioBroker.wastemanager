@@ -181,15 +181,19 @@ var require_schedule = __commonJS({
       );
       const nextDate = upcoming.length ? upcoming[0].date : "";
       const next = upcoming.filter((e) => e.date === nextDate);
-      const visible = upcoming.filter((e) => e.date === nextDate).filter((e) => {
-        const days = dayDiff(e.date, now);
-        return days >= 0 && days <= daysBefore;
-      });
+      const nextByBin = /* @__PURE__ */ new Map();
+      for (const entry of upcoming) {
+        if (!nextByBin.has(entry.type)) {
+          nextByBin.set(entry.type, entry);
+        }
+      }
+      const visible = [...nextByBin.values()].filter((e) => dayDiff(e.date, now) <= daysBefore);
       return {
         today: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`,
         nextDate,
         next,
         visible,
+        nextByBin,
         daysLeft: nextDate ? dayDiff(nextDate, now) : -1
       };
     }
@@ -438,23 +442,30 @@ var require_entries = __commonJS({
     var { configuredType } = require_bin_ids();
     var { parseIcs, parseManual, resolve, validDate } = require_schedule();
     var { blocks, wrap } = require_ics_blocks();
-    function token(cfg) {
-      return JSON.stringify([cfg.icsText || "", cfg.manualEntries || [], cfg.bins || []]);
+    function token(cfg, feedText = "") {
+      return JSON.stringify([
+        cfg.icsText || "",
+        cfg.manualEntries || [],
+        cfg.bins || [],
+        cfg.icsSource || "file",
+        cfg.icsSource === "url" ? feedText : ""
+      ]);
     }
     function manualRows(cfg) {
       return typeof cfg.manualEntries === "string" ? JSON.parse(cfg.manualEntries || "[]") : cfg.manualEntries || [];
     }
-    function list(cfg) {
+    function list(cfg, feedText = "") {
       const bins = cfg.bins || require_default_bins();
-      const ics = blocks(cfg.icsText).map((block, index) => {
+      const remote = cfg.icsSource === "url";
+      const ics = blocks(remote ? feedText : cfg.icsText).map((block, index) => {
         const e = parseIcs(wrap([block])).entries[0];
         const r = e && resolve([e], bins)[0];
         return e ? {
-          key: `ics:${index}`,
+          key: `${remote ? "feed" : "ics"}:${index}`,
           date: e.date,
           type: r?.type || "",
           title: e.title,
-          source: "ICS",
+          source: remote ? "Subscription" : "ICS",
           action: "add"
         } : null;
       }).filter(Boolean);
@@ -463,12 +474,12 @@ var require_entries = __commonJS({
         return { ...e, type: configuredType(e.type, bins), key: `manual:${index}`, source: "Manual" };
       });
       return {
-        token: token(cfg),
+        token: token(cfg, feedText),
         entries: [...ics, ...manual].sort((a, b) => a.date.localeCompare(b.date) || a.type.localeCompare(b.type))
       };
     }
-    function mutate(cfg, req) {
-      if (req.token !== token(cfg)) {
+    function mutate(cfg, req, feedText = "") {
+      if (req.token !== token(cfg, feedText)) {
         throw Error("Dates changed. Reload.");
       }
       let ics = blocks(cfg.icsText), manual = manualRows(cfg).map((e) => ({ ...e }));
@@ -485,7 +496,24 @@ var require_entries = __commonJS({
         if (!["delete", "edit"].includes(req.action)) {
           throw Error("Invalid action");
         }
-        if (kind === "ics" && index < ics.length) {
+        if (kind === "feed" && cfg.icsSource === "url") {
+          const event = list(cfg, feedText).entries.find((e) => e.key === req.key);
+          if (!event || !event.type) {
+            throw Error("Entry not found");
+          }
+          const cancellation = { date: event.date, type: event.type, title: event.title, action: "cancel" };
+          if (req.action === "delete") {
+            manual.push(cancellation);
+          } else {
+            const replacement = { date: req.date, type: req.type, title: req.title, action: "add" };
+            parseManual([replacement]);
+            if (event.type === req.type) {
+              manual.push({ ...replacement, action: "move", originalDate: event.date });
+            } else {
+              manual.push(cancellation, replacement);
+            }
+          }
+        } else if (kind === "ics" && cfg.icsSource !== "url" && index < ics.length) {
           if (req.action === "delete") {
             ics.splice(index, 1);
           } else {
@@ -521,7 +549,7 @@ var require_entries = __commonJS({
           throw Error("Entry not found");
         }
       }
-      return { icsText: wrap(ics, cfg.icsText), manualEntries: manual };
+      return { icsText: cfg.icsSource === "url" ? cfg.icsText : wrap(ics, cfg.icsText), manualEntries: manual };
     }
     module.exports = { list, mutate };
   }

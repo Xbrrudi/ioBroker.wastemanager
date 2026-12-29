@@ -76,5 +76,16 @@
   "wm_Missing bin": "Falta contentor",
   "wm_Entry not found": "Entrada não encontrada",
   "wm_Missing decision for entry": "Falta decisão para a entrada",
-  "wm_Cannot read data": "Erro de leitura"
+  "wm_Cannot read data": "Erro de leitura",
+  "wm_Calendar source": "Origem do calendário",
+  "wm_ICS subscription (URL)": "Subscrição ICS (URL)",
+  "wm_ICS subscription URL (HTTPS or webcal)": "URL da subscrição ICS (HTTPS ou webcal)",
+  "wm_Subscription update interval (minutes)": "Intervalo de atualização da subscrição (minutos)",
+  "wm_File import is retained but inactive while using a subscription.": "A importação de ficheiros é mantida, mas fica inativa durante a subscrição.",
+  "wm_Subscribed dates are changed through manual corrections. Save the URL before loading the dates.": "As datas subscritas são alteradas através de correções manuais. Guarde o URL antes de carregar as datas.",
+  "wm_Load subscribed dates": "Carregar datas subscritas",
+  "wm_Last successful update": "Última atualização bem-sucedida",
+  "wm_Subscription": "Subscrição",
+  "wm_Collection data unavailable": "Dados indisponíveis",
+  "wm_Subscription update failed; last valid dates are retained.": "Falha ao atualizar a subscrição; as últimas datas válidas são mantidas."
 }

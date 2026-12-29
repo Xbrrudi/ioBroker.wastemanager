@@ -76,5 +76,16 @@
   "wm_Missing bin": "Tonnenart fehlt",
   "wm_Entry not found": "Termin nicht gefunden",
   "wm_Missing decision for entry": "Konfliktentscheidung fehlt bei Termin",
-  "wm_Cannot read data": "Daten nicht lesbar"
+  "wm_Cannot read data": "Daten nicht lesbar",
+  "wm_Calendar source": "Kalenderquelle",
+  "wm_ICS subscription (URL)": "ICS-Abonnement (URL)",
+  "wm_ICS subscription URL (HTTPS or webcal)": "ICS-Abonnement-URL (HTTPS oder webcal)",
+  "wm_Subscription update interval (minutes)": "Aktualisierungsintervall des Abonnements (Minuten)",
+  "wm_File import is retained but inactive while using a subscription.": "Der Dateiimport bleibt gespeichert, ist beim Abonnement aber inaktiv.",
+  "wm_Subscribed dates are changed through manual corrections. Save the URL before loading the dates.": "Abonnierte Termine werden über manuelle Korrekturen geändert. Speichern Sie die URL vor dem Laden der Termine.",
+  "wm_Load subscribed dates": "Abonnierte Termine laden",
+  "wm_Last successful update": "Letzte erfolgreiche Aktualisierung",
+  "wm_Subscription": "Abonnement",
+  "wm_Collection data unavailable": "Termindaten nicht erreichbar",
+  "wm_Subscription update failed; last valid dates are retained.": "Abonnement konnte nicht aktualisiert werden; die letzten gültigen Termine bleiben erhalten."
 }

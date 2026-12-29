@@ -89,6 +89,9 @@ export class ImportPanel extends Base {
         this.setState({ decisions });
     }
     renderItem(error, disabled) {
+        if (this.props.data.icsSource === 'url') {
+            return this.shell(<p>{this.t('File import is retained but inactive while using a subscription.')}</p>);
+        }
         const p = this.state.preview;
         const pending = p?.entries.some(e => e.status === 'conflict' && !this.state.decisions[e.index]);
         return this.shell(
@@ -199,22 +202,44 @@ export class ImportPanel extends Base {
 export class CalendarPanel extends Base {
     constructor(props) {
         super(props);
-        this.state = { ...this.state, editor: null, deleteKey: null, page: 0 };
+        this.state = { ...this.state, editor: null, deleteKey: null, page: 0, feedText: '', feedUrl: '', feedStatus: '', feedFailed: false };
+    }
+    // Fetch the adapter's last validated cache through Admin's authenticated socket.
+    // Do not download the subscription in the browser or write it into native settings.
+    async readFeed() {
+        const url = this.props.data.icsUrl;
+        this.setState({ feedText: '', feedUrl: '', feedStatus: '', feedFailed: false, error: '', editor: null, deleteKey: null, page: 0 });
+        try {
+            const { socket, adapterName, instance } = this.props.oContext;
+            const response = await socket.sendTo(`${adapterName}.${instance}`, 'getFeed', {});
+            if (!response?.ok || this.props.data.icsUrl !== url || this.props.data.icsSource !== 'url') {
+                throw Error('Collection data unavailable');
+            }
+            const result = response.result;
+            this.setState({ feedText: result.text || '', feedUrl: url, feedStatus: result.lastSuccess || '', feedFailed: !!result.error });
+        } catch (e) {
+            this.setState({ error: this.errorText(e) });
+        }
+    }
+    currentFeed() {
+        return this.props.data.icsSource === 'url' && this.state.feedUrl === this.props.data.icsUrl ? this.state.feedText : '';
     }
     apply(req) {
         this.guard(() => {
-            this.stage(mutate(this.props.data, req));
+            this.stage(mutate(this.props.data, req, this.currentFeed()));
             this.setState({ editor: null, deleteKey: null });
         });
     }
     renderItem(error, disabled) {
         let data;
         try {
-            data = list(this.props.data);
+            data = list(this.props.data, this.currentFeed());
         } catch (e) {
             return this.shell(<p role="alert">{this.errorText(e)}</p>);
         }
         const edit = this.state.editor;
+        const remote = this.props.data.icsSource === 'url';
+        const savedSource = this.props.originalData?.icsSource === 'url' && this.props.originalData?.icsUrl === this.props.data.icsUrl;
         const page = Math.min(this.state.page, Math.max(0, Math.ceil(data.entries.length / 25) - 1));
         const bins = this.props.data.bins || [];
         const field = (name, value) => this.setState({ editor: { ...edit, [name]: value } });
@@ -228,6 +253,16 @@ export class CalendarPanel extends Base {
                         'Sorted by date, including disabled bins and cancellations. Use Edit / Move to change a date.',
                     )}
                 </p>
+                {remote && (
+                    <div className="notice">
+                        <p>{this.t('Subscribed dates are changed through manual corrections. Save the URL before loading the dates.')}</p>
+                        <button disabled={disabled || !savedSource || !this.props.alive || !!edit} onClick={() => void this.readFeed()}>
+                            {this.t('Load subscribed dates')}
+                        </button>
+                        {this.state.feedUrl === this.props.data.icsUrl && this.state.feedFailed && <p role="alert">{this.t('Subscription update failed; last valid dates are retained.')}</p>}
+                        {this.state.feedUrl === this.props.data.icsUrl && this.state.feedStatus && <p>{this.t('Last successful update')}: {new Date(this.state.feedStatus).toLocaleString(this.lang)}</p>}
+                    </div>
+                )}
                 <button
                     disabled={disabled || !!edit}
                     onClick={() =>
@@ -318,7 +353,7 @@ export class CalendarPanel extends Base {
                                     {e.title}
                                 </td>
                                 <td>
-                                    {e.source === 'Manual' ? this.t('Manual') : e.source}
+                                    {e.source === 'Manual' ? this.t('Manual') : e.source === 'Subscription' ? this.t('Subscription') : e.source}
                                     {e.action === 'cancel'
                                         ? ` / ${this.t('cancelled')}`
                                         : e.action === 'move'
@@ -327,7 +362,7 @@ export class CalendarPanel extends Base {
                                 </td>
                                 <td>
                                     <button
-                                        disabled={disabled || !!edit}
+                                        disabled={disabled || !!edit || (e.source === 'Subscription' && !e.type)}
                                         onClick={() =>
                                             this.setState({ editor: { ...e, action: 'edit', token: data.token } })
                                         }
@@ -335,7 +370,7 @@ export class CalendarPanel extends Base {
                                         {this.t('Edit / Move')}
                                     </button>
                                     <button
-                                        disabled={disabled || !!edit}
+                                        disabled={disabled || !!edit || (e.source === 'Subscription' && !e.type)}
                                         onClick={() => this.setState({ deleteKey: e.key })}
                                     >
                                         {this.t('Delete')}

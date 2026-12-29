@@ -12,11 +12,13 @@ npm test
 npm run check
 npm run test:package
 npm run test:integration
+# Optional standalone visual check (requires Chromium):
+npm run test:widget-render
 npm run preflight:widgets
 npm pack
 ```
 
-The GitHub Actions test workflow validates the package and tests installation, startup and shutdown with js-controller 7.2.5 on Node.js 22, 24 and 26 across Ubuntu, Windows and macOS. The additional `npm run test:browser` and `npm run test:controller` checks use a separate installation pointed to by `IOBROKER_TEST_ROOT`, with Admin 8.3.5 on `127.0.0.1:18081`, js-controller 7.2.5 and a Waste Manager test instance. These checks modify the test instance configuration. Reports go to `TEST_OUTPUT_DIR` or `test-results/`. See the [test report](TESTBERICHT.md) for previous results.
+The GitHub Actions test workflow validates the package and tests installation, startup and shutdown with js-controller 7.2.5 on Node.js 22, 24 and 26 across Ubuntu, Windows and macOS. The additional `npm run test:browser` and `npm run test:controller` checks use a separate installation pointed to by `IOBROKER_TEST_ROOT`, with Admin 8.3.5 on `127.0.0.1:18081`, js-controller 7.2.5 and a Waste Manager test instance. These checks modify the test instance configuration. Reports go to `TEST_OUTPUT_DIR` or `test-results/`. `test:widget-render` independently renders the widget in Chromium and checks screenshot pixels, dates and labels. Set `CHROMIUM_PATH` to an installed executable and optionally `TEST_OUTPUT_DIR` to retain the screenshot. See the [test report](TESTBERICHT.md) for previous results.
 
 ## Releases
 

@@ -1,3 +1,17 @@
+# 0.21.11 – Issues #21 und #22 (29.12.2026)
+
+Prüfstand: Linux, Node.js 24.24.0, js-controller 7.2.5.
+
+- 45 Unit-/Regressionstests bestanden, darunter unterschiedliche Abholtermine bei 7/30 Tagen, mehrere Termine pro Tonne, deaktivierte Tonnen, Ausblendzeit, alte IDs, Farben und Sprachauswahl.
+- URL-Abonnement getestet mit simulierten HTTPS-Antworten: webcal, HTTPS-Weiterleitung, Zeit-/Größenbegrenzung, ungültige Kalender, Wiederholungsregeln, leere Kalender, Änderung der Termine, Intervall, Neustart mit Cache, Abruffehler, Abbruch beim Entladen, Trennung von Datei/Abonnement und Erhalt manueller Korrekturen.
+- `test:widget-render` in Chromium: vier Tonnen mit individuellen deutschen Datums-/Tagesanzeigen, ohne Tonnenname; Screenshot-Pixeltest zeigt Grünanteil am Bio-Deckel von 0 auf 2540 Pixel; keine JavaScript-Seitenfehler. Minimaler VIS-Host, kein lizenziertes Echt-VIS-2-Projekt.
+- Admin- und VIS-2-Produktionsbuild, Lint, Typecheck, Paket-/Admin-Schema (65 Paketprüfungen), Preflight und Versionsprüfung bestanden.
+- Echte Integration: Adapterstart und Stopp (1 Prüfung) mit js-controller 7.2.5 bestanden. Der isolierte Container verweigert `os.networkInterfaces()`; beim Testsetup wurde ausschließlich dafür eine lokale NIC-Metadaten-Simulationshilfe via `NODE_OPTIONS` eingesetzt. Keine Änderung des Adapters oder Produktionssystems hierfür.
+- Vollständige Abnahme im tatsächlichen Admin/VIS-2-Editor eines bestehenden Projekts und mit den ICS-Dateien bzw. der privaten Anbieter-URL der meldenden Nutzer steht noch aus. Bestehende Regel zu einzelnen VEVENTs ohne RRULE bleibt unverändert. Legacy-PNG-URLs behalten ihre ursprüngliche Farbe; die dynamische Färbung gilt für das native VIS-2-Widget.
+- Entwicklungszweig vorgesehen; kein Release-Tag, npm-Publishing, Merge oder Schließen der Issues im Rahmen der lokalen Prüfung.
+
+---
+
 # Umbenennung auf wastemanager – Prüfstand 24. November 2026
 
 Geprüft unter Node.js 24.22.3 auf Linux, Version unverändert 0.21.7:

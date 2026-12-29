@@ -76,5 +76,16 @@
   "wm_Missing bin": "Bac manquant",
   "wm_Entry not found": "Entrée introuvable",
   "wm_Missing decision for entry": "Décision manquante pour l’entrée",
-  "wm_Cannot read data": "Lecture impossible"
+  "wm_Cannot read data": "Lecture impossible",
+  "wm_Calendar source": "Source du calendrier",
+  "wm_ICS subscription (URL)": "Abonnement ICS (URL)",
+  "wm_ICS subscription URL (HTTPS or webcal)": "URL d’abonnement ICS (HTTPS ou webcal)",
+  "wm_Subscription update interval (minutes)": "Intervalle d’actualisation de l’abonnement (minutes)",
+  "wm_File import is retained but inactive while using a subscription.": "L’import de fichiers est conservé mais inactif pendant l’abonnement.",
+  "wm_Subscribed dates are changed through manual corrections. Save the URL before loading the dates.": "Les dates de l’abonnement sont modifiées par des corrections manuelles. Enregistrez l’URL avant de charger les dates.",
+  "wm_Load subscribed dates": "Charger les dates de l’abonnement",
+  "wm_Last successful update": "Dernière mise à jour réussie",
+  "wm_Subscription": "Abonnement",
+  "wm_Collection data unavailable": "Données indisponibles",
+  "wm_Subscription update failed; last valid dates are retained.": "Échec de la mise à jour de l’abonnement ; les dernières dates valides sont conservées."
 }

@@ -4,6 +4,7 @@ const { parseIcs, parseManual, resolve, calculate, pruneIcs, pruneManual } = req
 const { previewImport, commitImport } = require('./lib/importer');
 const { list, mutate } = require('./lib/entries');
 const { stateIds } = require('./lib/bin-ids');
+const { Subscription, activeCalendar } = require('./lib/subscription');
 /** Publish local collection dates. */
 class Wastemanager extends utils.Adapter {
     /**
@@ -16,10 +17,13 @@ class Wastemanager extends utils.Adapter {
         this.bins = require('./lib/default-bins.json');
         this.schedule = resolve([], this.bins);
         this.definitions = new Set();
+        this.subscription = new Subscription(this);
+        this.ticking = false;
         this.on('ready', () => this.onReady());
         this.on('stateChange', (id, state) => this.onStateChange(id, state));
         this.on('message', obj => this.onMessage(obj));
         this.on('unload', callback => {
+            this.subscription.stop();
             if (this.timer !== undefined) {
                 this.clearInterval(this.timer);
                 this.timer = undefined;
@@ -36,7 +40,7 @@ class Wastemanager extends utils.Adapter {
         if (
             !obj ||
             !obj.callback ||
-            !['previewImport', 'commitImport', 'listEntries', 'mutateEntry'].includes(obj.command)
+            !['previewImport', 'commitImport', 'listEntries', 'mutateEntry', 'getFeed'].includes(obj.command)
         ) {
             return;
         }
@@ -47,10 +51,13 @@ class Wastemanager extends utils.Adapter {
             }
             const payload = obj.message || {};
             let result;
-            if (obj.command === 'listEntries') {
-                result = list(instance.native);
+            const feedText = this.subscription.textFor(instance.native);
+            if (obj.command === 'getFeed') {
+                result = { text: feedText, lastSuccess: this.subscription.lastSuccess, error: this.subscription.error };
+            } else if (obj.command === 'listEntries') {
+                result = list(instance.native, feedText);
             } else if (obj.command === 'mutateEntry') {
-                result = mutate(instance.native, payload);
+                result = mutate(instance.native, payload, feedText);
                 instance.native.icsText = result.icsText;
                 instance.native.manualEntries = result.manualEntries;
                 instance.native.importedEntries = resolve(
@@ -62,7 +69,7 @@ class Wastemanager extends utils.Adapter {
                 this.config.manualEntries = result.manualEntries;
                 await this.loadSchedule();
                 await this.update();
-                result = list(instance.native);
+                result = list(instance.native, feedText);
             } else if (obj.command === 'previewImport') {
                 result = previewImport(instance.native, payload.text, payload.filename);
             } else {
@@ -155,7 +162,10 @@ class Wastemanager extends utils.Adapter {
         }
         Object.assign(this.config, instance.native);
         const days = Math.max(0, Math.min(365, Number(this.config.retentionDays ?? 1)));
-        const ics = pruneIcs(this.config.icsText, new Date(), days);
+        const ics =
+            this.config.icsSource === 'url'
+                ? { text: this.config.icsText, removed: 0 }
+                : pruneIcs(this.config.icsText, new Date(), days);
         const manual = pruneManual(this.config.manualEntries, new Date(), days);
         const removed = ics.removed + manual.removed;
         if (removed) {
@@ -177,7 +187,7 @@ class Wastemanager extends utils.Adapter {
     async loadSchedule() {
         const cfg = this.config;
         const bins = Array.isArray(cfg.bins) && cfg.bins.length ? cfg.bins : require('./lib/default-bins.json');
-        const imported = parseIcs(cfg.icsText);
+        const imported = parseIcs(activeCalendar(cfg, this.subscription.textFor(cfg)));
         const manual = parseManual(cfg.manualEntries);
         this.schedule = resolve([...imported.entries, ...manual], bins);
         this.bins = bins;
@@ -214,10 +224,19 @@ class Wastemanager extends utils.Adapter {
             await this.setStateAsync('cleanup.trigger', { val: false, ack: true });
             await this.subscribeStatesAsync('cleanup.trigger');
             await this.cleanup();
+            await this.subscription.initialize(this.config);
+            if (this.subscription.stopped) {
+                return;
+            }
             await this.loadSchedule();
             await this.update();
             this.lastCleanupDay = new Date().toDateString();
             this.timer = this.setInterval(async () => {
+                // Network fetches and state updates must not overlap consecutive minute ticks.
+                if (this.ticking) {
+                    return;
+                }
+                this.ticking = true;
                 try {
                     const today = new Date().toDateString();
                     if (today !== this.lastCleanupDay) {
@@ -225,9 +244,18 @@ class Wastemanager extends utils.Adapter {
                         await this.cleanup();
                         await this.loadSchedule();
                     }
+                    const refreshed = await this.subscription.refresh(this.config);
+                    if (this.subscription.stopped) {
+                        return;
+                    }
+                    if (refreshed) {
+                        await this.loadSchedule();
+                    }
                     await this.update();
                 } catch (e) {
                     this.log.error(String(e));
+                } finally {
+                    this.ticking = false;
                 }
             }, 60000);
             this.log.info(
@@ -251,9 +279,15 @@ class Wastemanager extends utils.Adapter {
         await this.state('next.types', JSON.stringify(result.next.map(e => e.type)), 'string', 'json');
         await this.state('display.visible', result.visible.length > 0, 'boolean', 'indicator');
         await this.state('display.types', JSON.stringify(result.visible.map(e => e.type)), 'string', 'json');
-        const displayed = result.visible
-            .filter((e, i, a) => a.findIndex(x => x.type === e.type) === i)
-            .map(e => ({ ...e, image: `/adapter/wastemanager/${e.type}.png` }));
+        const displayed = result.visible.map(e => {
+            const bin = this.bins.find(b => b.id === e.type);
+            return {
+                ...e,
+                name: bin?.name || '',
+                color: bin?.color || '',
+                image: `/adapter/wastemanager/${e.type}.png`,
+            };
+        });
         await this.state('display.json', JSON.stringify(displayed), 'string', 'json');
         await this.state('display.count', displayed.length, 'number');
         // Stable per-bin datapoints for individual VIS widgets. Create states even if inactive.
@@ -263,12 +297,15 @@ class Wastemanager extends utils.Adapter {
                 continue;
             }
             const item = displayed.find(e => e.type === id);
-            const next = this.schedule.find(e => e.type === id && e.date >= result.today);
+            const next = bin.enabled
+                ? result.nextByBin.get(id)
+                : this.schedule.find(e => e.type === id && e.date >= result.today);
             for (const path of stateIds(id, this.bins)) {
                 await this.define(`bins.${path}`, 'channel', { name: `Waste bin ${path}` });
                 await this.state(`bins.${path}.visible`, Boolean(item), 'boolean', 'indicator');
                 await this.state(`bins.${path}.date`, next ? next.date : '', 'string', 'text');
                 await this.state(`bins.${path}.image`, `/adapter/wastemanager/${path}.png`, 'string', 'text');
+                await this.state(`bins.${path}.color`, bin.color || '', 'string', 'text');
             }
         }
     }
