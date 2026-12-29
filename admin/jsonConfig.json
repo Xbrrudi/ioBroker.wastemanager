@@ -6,6 +6,40 @@
       "type": "panel",
       "label": "wm_General / ICS",
       "items": {
+        "icsSource": {
+          "type": "select",
+          "label": "wm_Calendar source",
+          "options": [
+            {
+              "value": "file",
+              "label": "wm_ICS file"
+            },
+            {
+              "value": "url",
+              "label": "wm_ICS subscription (URL)"
+            }
+          ],
+          "default": "file",
+          "xs": 12,
+          "sm": 12
+        },
+        "icsUrl": {
+          "type": "text",
+          "label": "wm_ICS subscription URL (HTTPS or webcal)",
+          "hidden": "data.icsSource !== 'url'",
+          "newLine": true,
+          "xs": 12,
+          "sm": 12
+        },
+        "icsRefreshMinutes": {
+          "type": "number",
+          "label": "wm_Subscription update interval (minutes)",
+          "min": 15,
+          "max": 10080,
+          "hidden": "data.icsSource !== 'url'",
+          "xs": 12,
+          "sm": 12
+        },
         "importHelp": {
           "type": "staticText",
           "text": "wm_Select an ICS file, review conflicts and confirm. Further files add dates.",
@@ -13,7 +47,8 @@
           "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
+          "xl": 12,
+          "hidden": "data.icsSource === 'url'"
         },
         "cleanupInfo": {
           "type": "staticText",

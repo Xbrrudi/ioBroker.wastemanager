@@ -76,5 +76,16 @@
   "wm_Missing bin": "Missing bin",
   "wm_Entry not found": "Entry not found",
   "wm_Missing decision for entry": "Missing decision for entry",
-  "wm_Cannot read data": "Cannot read data"
+  "wm_Cannot read data": "Cannot read data",
+  "wm_Calendar source": "Calendar source",
+  "wm_ICS subscription (URL)": "ICS subscription (URL)",
+  "wm_ICS subscription URL (HTTPS or webcal)": "ICS subscription URL (HTTPS or webcal)",
+  "wm_Subscription update interval (minutes)": "Subscription update interval (minutes)",
+  "wm_File import is retained but inactive while using a subscription.": "File import is retained but inactive while using a subscription.",
+  "wm_Subscribed dates are changed through manual corrections. Save the URL before loading the dates.": "Subscribed dates are changed through manual corrections. Save the URL before loading the dates.",
+  "wm_Load subscribed dates": "Load subscribed dates",
+  "wm_Last successful update": "Last successful update",
+  "wm_Subscription": "Subscription",
+  "wm_Collection data unavailable": "Collection data unavailable",
+  "wm_Subscription update failed; last valid dates are retained.": "Subscription update failed; last valid dates are retained."
 }

@@ -76,5 +76,16 @@
   "wm_Missing bin": "缺少垃圾桶",
   "wm_Entry not found": "未找到记录",
   "wm_Missing decision for entry": "未选择处理方式的记录",
-  "wm_Cannot read data": "无法读取数据"
+  "wm_Cannot read data": "无法读取数据",
+  "wm_Calendar source": "日历来源",
+  "wm_ICS subscription (URL)": "ICS 订阅（URL）",
+  "wm_ICS subscription URL (HTTPS or webcal)": "ICS 订阅地址（HTTPS 或 webcal）",
+  "wm_Subscription update interval (minutes)": "订阅更新间隔（分钟）",
+  "wm_File import is retained but inactive while using a subscription.": "文件导入将保留，但在订阅期间不启用。",
+  "wm_Subscribed dates are changed through manual corrections. Save the URL before loading the dates.": "订阅日期通过手动更正修改。请先保存 URL 再加载日期。",
+  "wm_Load subscribed dates": "加载订阅日期",
+  "wm_Last successful update": "上次成功更新时间",
+  "wm_Subscription": "订阅",
+  "wm_Collection data unavailable": "数据不可用",
+  "wm_Subscription update failed; last valid dates are retained.": "订阅更新失败；保留上次有效的日期。"
 }

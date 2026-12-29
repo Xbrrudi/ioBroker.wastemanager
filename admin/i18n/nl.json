@@ -76,5 +76,16 @@
   "wm_Missing bin": "Bak ontbreekt",
   "wm_Entry not found": "Invoer niet gevonden",
   "wm_Missing decision for entry": "Keuze ontbreekt voor invoer",
-  "wm_Cannot read data": "Gegevens onleesbaar"
+  "wm_Cannot read data": "Gegevens onleesbaar",
+  "wm_Calendar source": "Kalenderbron",
+  "wm_ICS subscription (URL)": "ICS-abonnement (URL)",
+  "wm_ICS subscription URL (HTTPS or webcal)": "ICS-abonnements-URL (HTTPS of webcal)",
+  "wm_Subscription update interval (minutes)": "Vernieuwingsinterval abonnement (minuten)",
+  "wm_File import is retained but inactive while using a subscription.": "Bestandsimport blijft behouden maar is inactief bij een abonnement.",
+  "wm_Subscribed dates are changed through manual corrections. Save the URL before loading the dates.": "Abonnementsdatums worden via handmatige correcties gewijzigd. Sla de URL op voordat u datums laadt.",
+  "wm_Load subscribed dates": "Abonnementsdatums laden",
+  "wm_Last successful update": "Laatste geslaagde update",
+  "wm_Subscription": "Abonnement",
+  "wm_Collection data unavailable": "Gegevens niet beschikbaar",
+  "wm_Subscription update failed; last valid dates are retained.": "Abonnement kon niet worden bijgewerkt; de laatste geldige datums blijven behouden."
 }

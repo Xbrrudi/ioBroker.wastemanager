@@ -71,3 +71,18 @@ test('English IDs, localized labels and literal user text',async()=>{
  assert.equal(item.renderWidgetBody({}).props.children,'Today');
  item.componentWillUnmount();
 });
+
+test('Issues #21/#22: separate dates, switching all/next, optional name, explicit German language and live color changes',async()=>{
+ const rows=[{type:'organic',date:'2027-01-15',name:'Organic waste',color:'#81552e'},{type:'residual',date:'2027-01-02',name:'Residual waste',color:'#4a4a4a'},{type:'paper',date:'2027-01-23',name:'Paper',color:'#2269ae'}];
+ const {item,calls}=widget({getState:async()=>({val:JSON.stringify(rows)}),data:{showText:true,showBinName:false,language:'de'}});await tick();item.props.context.lang='en';
+ const render=()=>widgetRequire('react-dom/server').renderToStaticMarkup(item.renderWidgetBody({}));
+ let html=render();assert.equal((html.match(/class="wastemanager-bin"/g)||[]).length,3);assert.ok(html.includes('15.01.2027'));assert.ok(html.includes('Tagen')||html.includes('Heute')||html.includes('In 1 Tag'));assert.ok(!html.includes('>Bio</tspan>'));assert.ok(!html.includes('feColorMatrix'));
+ item.state.rxData.displayMode='next';html=render();assert.equal((html.match(/class="wastemanager-bin"/g)||[]).length,1);assert.ok(html.includes('data-type="residual"'));
+ item.state.rxData.displayMode='all';rows[0].color='#128c3c';calls.subscribe[0].cb('',{val:JSON.stringify(rows)});html=render();assert.ok(html.includes('feColorMatrix'));assert.match(html,/url\(#wastemanager-bin-color-/);assert.equal(item.state.collections.find(e=>e.type==='organic').color,'#128c3c');
+ item.state.rxData.showDate=false;item.state.rxData.showRemaining=false;assert.ok(!render().includes('<tspan'));item.componentWillUnmount();
+});
+
+test('Widget keeps legacy and user-defined names and colors while rejecting unsafe data',async()=>{
+ const {item}=widget({getState:async()=>({val:JSON.stringify([{type:'bio',date:'2027-01-03',color:'#0a0',name:'Biomüll'},{type:'glass',date:'2027-01-04',color:'#aabbcc',name:'Altglas'},{type:'bad.id',date:'2027-01-03',name:'Bad',color:'#abcdef'},{type:'evil',date:'2027-01-03',name:'Bad',color:'url(http://bad)'}])}),data:{showText:true}});
+ await tick();const html=widgetRequire('react-dom/server').renderToStaticMarkup(item.renderWidgetBody({}));assert.equal(item.state.collections.length,2);assert.ok(html.includes('Biomüll'));assert.ok(html.includes('Altglas'));assert.equal((html.match(/feColorMatrix/g)||[]).length,4);item.componentWillUnmount();
+});

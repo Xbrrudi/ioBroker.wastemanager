@@ -1,7 +1,7 @@
 {
   "name": "iobroker.wastemanager",
-  "version": "0.21.10",
-  "description": "Local waste collection dates from ICS and manual entries",
+  "version": "0.21.11",
+  "description": "Waste collection dates from ICS files, calendar subscriptions and manual entries",
   "main": "main.js",
   "author": "Andre Rudat <xbrrudi@gmx.de>",
   "license": "MIT",
@@ -36,7 +36,8 @@
     "test:integration": "mocha test/integration.cjs",
     "lint": "eslint main.js lib src-admin/src/Components.jsx src-widgets-jsvite/src",
     "translate": "translate-adapter",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:widget-render": "node test/widget-render.cjs"
   },
   "files": [
     "main.js",

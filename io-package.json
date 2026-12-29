@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "wastemanager",
-    "version": "0.21.10",
+    "version": "0.21.11",
     "titleLang": {
       "de": "Abfallmanager",
       "en": "Waste Manager",
@@ -34,8 +34,8 @@
     "platform": "Javascript/Node.js",
     "mode": "daemon",
     "type": "date-and-time",
-    "connectionType": "local",
-    "dataSource": "none",
+    "connectionType": "cloud",
+    "dataSource": "poll",
     "compact": true,
     "enabled": true,
     "messagebox": true,
@@ -81,6 +81,19 @@
       "calendar"
     ],
     "news": {
+      "0.21.11": {
+        "en": "Correct display of each bin within the configured period; custom bin colors, optional label fields and language selection; automatic HTTPS ICS subscriptions with cached dates and manual corrections.",
+        "de": "Korrekte Anzeige jeder Tonne im eingestellten Zeitraum, individuelle Tonnenfarben, optionale Beschriftung und Sprachauswahl; automatische HTTPS-ICS-Abonnements mit Zwischenspeicherung und manuellen Korrekturen.",
+        "ru": "Исправлено отображение баков за выбранный период; настраиваемые цвета, подписи и язык; подписки HTTPS ICS с кэшем дат и ручными исправлениями.",
+        "pt": "Corrigida a visualização dos contentores no período; cores, legendas e idioma configuráveis; subscrições ICS HTTPS com cache de datas e correções manuais.",
+        "nl": "Weergave van bakken binnen de ingestelde periode gecorrigeerd; instelbare kleuren, labels en taal; HTTPS ICS-abonnementen met datumcache en handmatige correcties.",
+        "fr": "Affichage corrigé des bacs dans la période, couleurs, libellés et langue configurables ; abonnements ICS HTTPS avec cache des dates et corrections manuelles.",
+        "it": "Corretta la visualizzazione dei bidoni nel periodo; colori, etichette e lingua configurabili; abbonamenti ICS HTTPS con cache delle date e correzioni manuali.",
+        "es": "Corregida la visualización de los cubos en el periodo; colores, etiquetas e idioma configurables; suscripciones ICS HTTPS con caché de fechas y correcciones manuales.",
+        "pl": "Poprawione wyświetlanie pojemników w okresie; konfigurowalne kolory, opisy i język; subskrypcje ICS HTTPS z pamięcią terminów i korektami ręcznymi.",
+        "uk": "Виправлено показ баків у періоді; налаштування кольорів, підписів і мови; підписки ICS HTTPS з кешем дат та ручними виправленнями.",
+        "zh-cn": "修复时段内垃圾桶显示；可配置颜色、标签和语言；HTTPS ICS 订阅支持日期缓存和手动更正。"
+      },
       "0.21.10": {
         "en": "Translated Admin and VIS 2, corrected state definitions and added English bin IDs with legacy support.",
         "de": "Admin und VIS 2 übersetzt, Datenpunkte korrigiert und englische Tonnen-IDs mit Unterstützung alter IDs ergänzt.",
@@ -167,7 +180,10 @@
     "hideHour": 18,
     "autoCleanup": true,
     "retentionDays": 1,
-    "importedEntries": []
+    "importedEntries": [],
+    "icsSource": "file",
+    "icsUrl": "",
+    "icsRefreshMinutes": 1440
   },
   "objects": [],
   "instanceObjects": []

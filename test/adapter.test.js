@@ -1,11 +1,12 @@
 'use strict';
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');const {createRequire}=require('node:module');
 const localRequire=createRequire(require.resolve('../main'));const {wrap}=require('../lib/ics-blocks');
-async function harness(config,initial,objects=new Map()){
- let clock=initial,tick;const states=new Map(),logs=[];const instance={_id:'system.adapter.wastemanager.0',native:structuredClone(config)};let writes=0;
+async function harness(config,initial,objects=new Map(),options={}){
+ let clock=initial,tick;const states=options.states||new Map(),logs=[];const instance={_id:'system.adapter.wastemanager.0',native:structuredClone(config)};let writes=0;
  class FakeDate extends Date {constructor(...args){super(...(args.length?args:[clock]));}}
- class Adapter{constructor(options){assert.equal(options.name,'wastemanager');this.namespace=options.name+'.0';this.config=structuredClone(config);this.log={warn:m=>logs.push(m),error:m=>logs.push(m),info:()=>{}};}on(event,handler){if(event==='unload')this.unload=handler;}setInterval(fn,delay){assert.equal(delay,60000);tick=fn;return 1;}clearInterval(handle){assert.equal(handle,1);assert.ok(tick);tick=undefined;}async getForeignObjectAsync(){return structuredClone(instance);}async setForeignObjectAsync(id,value){instance.native=structuredClone(value.native);writes++;}async getObjectAsync(id){return objects.get(id);}async extendObjectAsync(id,patch){const old=objects.get(id);objects.set(id,{...patch,common:{...old?.common,...patch.common}});}async subscribeStatesAsync(){}async setStateAsync(id,value){states.set(id,value);}}
- const context={require:name=>name==='@iobroker/adapter-core'?{Adapter}:localRequire(name),module:{exports:{}},Date:FakeDate};
+ class Adapter{constructor(options){assert.equal(options.name,'wastemanager');this.namespace=options.name+'.0';this.config=structuredClone(config);this.log={warn:m=>logs.push(m),error:m=>logs.push(m),info:()=>{}};}on(event,handler){if(event==='unload')this.unload=handler;}setInterval(fn,delay){assert.equal(delay,60000);tick=fn;return 1;}clearInterval(handle){assert.equal(handle,1);assert.ok(tick);tick=undefined;}async getForeignObjectAsync(){return structuredClone(instance);}async setForeignObjectAsync(id,value){instance.native=structuredClone(value.native);writes++;}async getObjectAsync(id){return objects.get(id);}async extendObjectAsync(id,patch){const old=objects.get(id);objects.set(id,{...patch,common:{...old?.common,...patch.common}});}async subscribeStatesAsync(){}async getStateAsync(id){return states.get(id);}async setStateAsync(id,value){states.set(id,value);}}
+ const subscription=localRequire('./lib/subscription');
+ const context={require:name=>name==='@iobroker/adapter-core'?{Adapter}:name==='./lib/subscription'&&options.download?{...subscription,Subscription:class extends subscription.Subscription{constructor(a){super(a,options.download);}}}:localRequire(name),module:{exports:{}},Date:FakeDate};
  vm.runInNewContext(fs.readFileSync(require.resolve('../main'),'utf8'),context);const adapter=new context.module.exports();await adapter.onReady();return {adapter,states,logs,instance,writes:()=>writes,setTime:v=>clock=v,tick:()=>tick()};
 }
 test('Täglicher Timer bereinigt genau nach Kalenderwechsel und erhält Einstellungen',async()=>{
@@ -76,4 +77,32 @@ test('Legacy paths remain live across starts without overwriting separate bins',
  const h=await harness(config,now);
  assert.equal(h.states.get('bins.yellow.visible').val,false);
  assert.equal(h.states.get('bins.gelb.visible').val,true);
+});
+
+test('Issues #21/#22: separate next dates at 7 and 30 days, color and unchanged global next states', async () => {
+ const cfg=structuredClone(require('../io-package.json').native); cfg.bins.forEach(b=>b.enabled=true);cfg.bins[2].color='#12ab34';cfg.daysBefore=30;cfg.autoCleanup=false;
+ cfg.manualEntries=[{date:'2027-01-02',type:'residual'},{date:'2027-01-06',type:'yellow'},{date:'2027-01-14',type:'organic'},{date:'2027-01-31',type:'paper'},{date:'2027-01-04',type:'residual'}];
+ const now=new Date(2027,0,1,12).getTime();
+ const h=await harness(cfg,now); const displayed=JSON.parse(h.states.get('display.json').val);
+ assert.deepEqual(displayed.map(e=>[e.type,e.date]),[['residual','2027-01-02'],['yellow','2027-01-06'],['organic','2027-01-14'],['paper','2027-01-31']]);
+ assert.equal(displayed[2].color,'#12ab34');assert.equal(h.states.get('bins.organic.color').val,'#12ab34');
+ assert.equal(h.states.get('next.date').val,'2027-01-02');assert.deepEqual(JSON.parse(h.states.get('next.types').val),['residual']);
+ const short=await harness({...cfg,daysBefore:7},now);assert.equal(short.states.get('display.count').val,2);
+ const cutoff=await harness(cfg,new Date(2027,0,2,18).getTime());assert.equal(cutoff.states.get('bins.residual.date').val,'2027-01-04');
+ const disabled=structuredClone(cfg);disabled.bins[2].enabled=false;const d=await harness(disabled,now);assert.equal(d.states.get('display.count').val,3);assert.equal(d.states.get('bins.organic.visible').val,false);
+});
+
+
+test('URL mode publishes subscribed dates in adapter states, refreshes them, and keeps the file and manual corrections',async()=>{
+ const cfg=structuredClone(require('../io-package.json').native);cfg.icsSource='url';cfg.icsUrl='https://example.test/ics';cfg.daysBefore=30;cfg.icsRefreshMinutes=15;cfg.bins.forEach(b=>b.enabled=true);
+ const ev=(date,title)=>`BEGIN:VEVENT\nDTSTART;VALUE=DATE:${date}\nSUMMARY:${title}\nEND:VEVENT`;
+ cfg.icsText=wrap([ev('20261231','Restabfall')]);cfg.manualEntries=[{date:'2027-01-08',type:'yellow'},{date:'2027-01-04',type:'residual',action:'cancel'}];
+ let feed=wrap([ev('20270104','Restabfall'),ev('20270120','Bioabfall')]);let fail=false;
+ const download=async()=>{if(fail)throw Error('offline');return feed;};
+ const time=new Date(2027,0,1,12).getTime();const h=await harness(cfg,time,new Map(),{download});
+ const entries=()=>JSON.parse(h.states.get('display.json').val).map(e=>[e.type,e.date]);
+ assert.deepEqual(entries(),[['yellow','2027-01-08'],['organic','2027-01-20']]);assert.equal(h.writes(),0);assert.equal(h.instance.native.icsText,cfg.icsText);
+ feed=wrap([ev('20270104','Restabfall'),ev('20270130','Papier')]);h.adapter.subscription.lastAttempt-=15*60000;await h.tick();assert.deepEqual(entries(),[['yellow','2027-01-08'],['paper','2027-01-30']]);
+ fail=true;h.adapter.subscription.lastAttempt-=15*60000;await h.tick();assert.deepEqual(entries(),[['yellow','2027-01-08'],['paper','2027-01-30']]);assert.ok(h.states.get('feed.error').val);
+ const restarted=await harness(cfg,time,new Map(),{download,states:h.states});assert.equal(restarted.states.get('display.count').val,2);assert.equal(restarted.writes(),0);assert.deepEqual(restarted.instance.native.manualEntries,cfg.manualEntries);
 });
